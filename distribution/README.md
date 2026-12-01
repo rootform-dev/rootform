@@ -7,7 +7,7 @@ before assembling artifacts.
 | Path | Contents |
 | --- | --- |
 | [`installers/`](installers/) | Shell and PowerShell sources; Homebrew and WinGet generation |
-| [`oci/Dockerfile`](oci/Dockerfile) | Runtime image from verified release assets and a pinned Alpine base |
+| [`oci/Dockerfile`](oci/Dockerfile) | Runtime image from verified release assets and a digest-pinned [BusyBox Static base](https://images.chainguard.dev/directory/image/busybox-static/overview) |
 
 Use [installation](../docs/installation.md) for downloads and supported platforms.
 The [binary handoff](../contracts/binary-handoff.md) and

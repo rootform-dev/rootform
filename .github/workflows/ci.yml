@@ -133,6 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location \
+            --retry 2 --retry-connrefused --retry-max-time 120 --max-time 60 \
             --output "$RUNNER_TEMP/$GITLEAKS_ARCHIVE" \
             "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/$GITLEAKS_ARCHIVE"
           printf '%s  %s\n' "$GITLEAKS_SHA256" "$RUNNER_TEMP/$GITLEAKS_ARCHIVE" | sha256sum --check --strict
@@ -147,6 +148,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location \
+            --retry 2 --retry-connrefused --retry-max-time 120 --max-time 60 \
             --output "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" \
             "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/$ACTIONLINT_ARCHIVE"
           printf '%s  %s\n' "$ACTIONLINT_SHA256" "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" | sha256sum --check --strict
@@ -364,6 +366,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location \
+            --retry 2 --retry-connrefused --retry-max-time 120 --max-time 60 \
             --output "$RUNNER_TEMP/$TRIVY_ARCHIVE" \
             "https://github.com/aquasecurity/trivy/releases/download/v$TRIVY_VERSION/$TRIVY_ARCHIVE"
           printf '%s  %s\n' "$TRIVY_SHA256" "$RUNNER_TEMP/$TRIVY_ARCHIVE" | sha256sum --check --strict
@@ -376,9 +379,10 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t bases < <(awk 'toupper($1) == "FROM" { print $2 }' distribution/oci/Dockerfile)
-          test "${#bases[@]}" -eq 1
+          test "${#bases[@]}" -eq 2
+          test "${bases[1]}" = scratch
           base="${bases[0]}"
-          [[ "$base" =~ ^alpine:[0-9]+\.[0-9]+@sha256:[0-9a-f]{64}$ ]]
+          [[ "$base" =~ ^cgr\.dev/chainguard/busybox-static@sha256:[0-9a-f]{64}$ ]]
           first=true
           for platform in linux/amd64 linux/arm64; do
             update=()
@@ -387,6 +391,7 @@ jobs:
             fi
             trivy image \
               "${update[@]}" \
+              --image-src remote \
               --platform "$platform" \
               --scanners vuln \
               --ignorefile .trivyignore.yaml \
@@ -395,6 +400,7 @@ jobs:
               "$base"
             trivy image \
               --skip-db-update \
+              --image-src remote \
               --platform "$platform" \
               --scanners vuln \
               --ignorefile .trivyignore.yaml \
@@ -437,6 +443,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location \
+            --retry 2 --retry-connrefused --retry-max-time 120 --max-time 60 \
             --output "$RUNNER_TEMP/$GITLEAKS_ARCHIVE" \
             "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/$GITLEAKS_ARCHIVE"
           printf '%s  %s\n' "$GITLEAKS_SHA256" "$RUNNER_TEMP/$GITLEAKS_ARCHIVE" | sha256sum --check --strict
