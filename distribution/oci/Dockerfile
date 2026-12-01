@@ -2,17 +2,18 @@
 #
 # The build context is produced by scripts/build-image.ts from an assembled
 # release directory. It never compiles Rootform or checks out producer source.
-# No build instruction downloads packages or remote payloads. The Alpine base
-# remains one external input and is pinned below by multi-platform index digest.
-#
-# The base image is pinned to a multi-platform index digest so linux/amd64 and
-# linux/arm64 resolve to the exact same Alpine release.
-FROM alpine:3.22@sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e97afc13e9cd5e8fa8
+# The multi-platform base is the only external image input. Flatten its
+# filesystem into the single base layer expected by the archive audit.
+FROM cgr.dev/chainguard/busybox-static@sha256:6aa4ecdae43ad90eb1f9908aa6d1c76004fa37b67226b26f55b40c89169e60b1 AS busybox
+FROM scratch
+COPY --from=busybox / /
 
 ARG TARGETARCH
 ARG ROOTFORM_CREATED
 ARG ROOTFORM_REVISION
 ARG ROOTFORM_VERSION
+
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 LABEL org.opencontainers.image.created="${ROOTFORM_CREATED}" \
       org.opencontainers.image.description="Rootform turns Terraform and OpenTofu plan or state exports into a deterministic architecture model." \
@@ -25,7 +26,7 @@ LABEL org.opencontainers.image.created="${ROOTFORM_CREATED}" \
       org.opencontainers.image.vendor="Rootform" \
       org.opencontainers.image.version="${ROOTFORM_VERSION}"
 
-# Alpine already provides the shell, grep, and CA bundle required by CI and
+# The base provides the shell, grep, and CA bundle required by CI and
 # Rootform's embedded OCI client. The fixed user owns only its persistent home
 # and the image-owned workspace; bind mounts retain host-side ownership.
 RUN set -eu; \
@@ -36,7 +37,7 @@ RUN set -eu; \
     command -v sh >/dev/null; \
     command -v grep >/dev/null; \
     test -s /etc/ssl/cert.pem || test -s /etc/ssl/certs/ca-certificates.crt; \
-    rm -f /usr/bin/wget; \
+    rm -f /bin/wget /usr/bin/wget; \
     ! command -v wget >/dev/null 2>&1; \
     mkdir -p /home/rootform/.rootform /usr/local/share/rootform /workspace; \
     chown -R 65532:65532 /home/rootform /workspace; \
