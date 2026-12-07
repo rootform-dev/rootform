@@ -4,7 +4,7 @@
 # release directory. It never compiles Rootform or checks out producer source.
 # The multi-platform base is the only external image input. Flatten its
 # filesystem into the single base layer expected by the archive audit.
-FROM cgr.dev/chainguard/busybox-static@sha256:6aa4ecdae43ad90eb1f9908aa6d1c76004fa37b67226b26f55b40c89169e60b1 AS busybox
+FROM cgr.dev/chainguard/busybox-static@sha256:656dfc8f65e5272e412eeb5616917baa5f2dc7764ce50fe4d7cab007362f82b0 AS busybox
 FROM scratch
 COPY --from=busybox / /
 
